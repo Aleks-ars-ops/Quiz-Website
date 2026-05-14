@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Квиз — Какой десерт вам подходит?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Шапка квиза */
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        .quiz-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        .quiz-header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* Прогресс-бар */
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        /* Основной контент */
+        .quiz-content {
+            padding: 40px 30px;
+        }
+
+        /* Вопросы */
+        .question-number {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        /* Варианты ответов */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+        .option input {
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+            cursor: pointer;
+        }
+        .option label {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+        }
+
+        /* Кнопки навигации */
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+            font-size: 0.95rem;
+        }
+        .btn-prev {
+            background: #e9ecef;
+            color: #495057;
+        }
+        .btn-prev:hover {
+            background: #dee2e6;
+        }
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        .btn-restart {
+            background: #e9ecef;
+            color: #495057;
+            margin-top: 20px;
+        }
+        .btn-restart:hover {
+            background: #dee2e6;
+        }
+
+        /* Результат */
+        .result-card {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .result-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .result-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 25px;
+        }
+
+        /* Адаптив */
+        @media (max-width: 550px) {
+            .quiz-content {
+                padding: 30px 20px;
+            }
+            .question-text {
+                font-size: 1.2rem;
+            }
+            .quiz-header h1 {
+                font-size: 1.4rem;
+            }
+            .option {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quizContainer">
+    <div class="quiz-header">
+        <h1>🍰 Какой десерт вам подходит?</h1>
+        <p>Ответьте на 5 вопросов, и мы подберём идеальный десерт для вас</p>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="quiz-content" id="quizContent">
+        <!-- контент будет загружаться через JS -->
+    </div>
+</div>
+
+<script>
+    // Вопросы квиза
+    const questions = [
+        {
+            text: "Какой вкус вы предпочитаете?",
+            options: ["Сладкий", "Кисло-сладкий", "Горьковатый (кофе, шоколад)", "Фруктовый/ягодный"]
+        },
+        {
+            text: "Какой десерт вы обычно выбираете?",
+            options: ["Шоколадный торт", "Чизкейк", "Фруктовый салат", "Мороженое"]
+        },
+        {
+            text: "Что для вас важнее в десерте?",
+            options: ["Насыщенный вкус", "Лёгкость и свежесть", "Оригинальность", "Красивый внешний вид"]
+        },
+        {
+            text: "Какой напиток вы бы выбрали к десерту?",
+            options: ["Кофе", "Чай", "Какао/горячий шоколад", "Сок/лимонад"]
+        },
+        {
+            text: "Как часто вы балуете себя десертами?",
+            options: ["Каждый день", "Несколько раз в неделю", "Раз в неделю", "По праздникам"]
+        }
+    ];
+
+    // Результаты (соответствуют количеству вариантов ответов)
+    const results = [
+        {
+            title: "🍫 Шоколадный фондан",
+            description: "Нежный шоколадный десерт с жидкой сердцевиной. Идеально подходит для любителей насыщенного шоколадного вкуса.",
+            price: "450 ₽",
+            icon: "🍫"
+        },
+        {
+            title: "🍓 Клубничный чизкейк",
+            description: "Нежный сливочный чизкейк с кисло-сладким клубничным топпингом. Лёгкий и освежающий вкус.",
+            price: "420 ₽",
+            icon: "🍓"
+        },
+        {
+            title: "☕ Тирамису",
+            description: "Классический итальянский десерт с кофейной пропиткой и маскарпоне. Для настоящих гурманов.",
+            price: "390 ₽",
+            icon: "☕"
+        },
+        {
+            title: "🍦 Фруктовое мороженое",
+            description: "Домашнее мороженое из натуральных фруктов и ягод. Лёгкий и полезный десерт.",
+            price: "320 ₽",
+            icon: "🍦"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let answers = [];
+
+    // Элементы DOM
+    const quizContent = document.getElementById('quizContent');
+    const progressFill = document.getElementById('progressFill');
+
+    function updateProgress() {
+        const percent = ((currentQuestion + 1) / questions.length) * 100;
+        progressFill.style.width = `${percent}%`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestion];
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const checked = answers[currentQuestion] === idx ? 'checked' : '';
+            optionsHtml += `
+                <div class="option" onclick="this.querySelector('input').click()">
+                    <input type="radio" name="question" value="${idx}" id="opt_${idx}" ${checked}>
+                    <label for="opt_${idx}">${opt}</label>
+                </div>
+            `;
+        });
+
+        quizContent.innerHTML = `
+            <div class="question-number">Вопрос ${currentQuestion + 1} из ${questions.length}</div>
+            <div class="question-text">${q.text}</div>
+            <div class="options" id="optionsContainer">
+                ${optionsHtml}
+            </div>
+            <div class="quiz-actions">
+                ${currentQuestion > 0 ? '<button class="btn btn-prev" id="prevBtn">← Назад</button>' : '<div></div>'}
+                <button class="btn btn-next" id="nextBtn">${currentQuestion === questions.length - 1 ? 'Узнать результат' : 'Далее →'}</button>
+            </div>
+        `;
+
+        // Обработчики для radio
+        document.querySelectorAll('.option input').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                answers[currentQuestion] = parseInt(e.target.value);
+                const nextBtn = document.getElementById('nextBtn');
+                if (nextBtn) nextBtn.disabled = false;
+            });
+        });
+
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.disabled = answers[currentQuestion] === undefined;
+            nextBtn.addEventListener('click', () => {
+                if (answers[currentQuestion] === undefined) {
+                    alert('Пожалуйста, выберите вариант ответа');
+                    return;
+                }
+                if (currentQuestion === questions.length - 1) {
+                    showResult();
+                } else {
+                    currentQuestion++;
+                    updateProgress();
+                    renderQuestion();
+                }
+            });
+        }
+
+        const prevBtn = document.getElementById('prevBtn');
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                currentQuestion--;
+                updateProgress();
+                renderQuestion();
+            });
+        }
+    }
+
+    function showResult() {
+        // Подсчитываем наиболее частый ответ
+        const answerCount = [0, 0, 0, 0];
+        answers.forEach(a => {
+            if (a !== undefined) answerCount[a]++;
+        });
+        let maxIndex = 0;
+        for (let i = 1; i < answerCount.length; i++) {
+            if (answerCount[i] > answerCount[maxIndex]) maxIndex = i;
+        }
+        const result = results[maxIndex];
+
+        quizContent.innerHTML = `
+            <div class="result-card">
+                <div class="result-icon">${result.icon}</div>
+                <div class="result-title">${result.title}</div>
+                <div class="result-description">${result.description}</div>
+                <div class="result-price">${result.price}</div>
+                <button class="btn btn-restart" id="restartBtn">Пройти тест заново</button>
+            </div>
+        `;
+
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            currentQuestion = 0;
+            answers = [];
+            updateProgress();
+            renderQuestion();
+        });
+    }
+
+    // Инициализация
+    renderQuestion();
+    updateProgress();
+</script>
+
+</body>
+</html>
